@@ -10,7 +10,7 @@ Cele:
 4. Wizualizować trajektorie ruchu punktów.
 
 Instrukcja:
-- Uzupełnij wszystkie sekcje TODO.
+- Uzupełnij wszystkie sekcje
 - Najpierw uruchom detekcję punktów.
 - Następnie zaimplementuj śledzenie.
 - Na końcu dodaj wizualizację trajektorii.
@@ -22,16 +22,12 @@ import sys
 import cv2
 import numpy as np
 
-
-# ============================================================
-# TODO 1: Wczytanie pliku wideo
-# ============================================================
+_RED = (0, 0, 255)
 
 def wczytaj_wideo(sciezka_wideo: str):
     """
     Otwiera plik wideo.
 
-    TODO:
     - Użyj cv2.VideoCapture(...)
     - Sprawdź, czy plik został otwarty poprawnie
     - Zwróć obiekt przechwytywania wideo
@@ -43,15 +39,11 @@ def wczytaj_wideo(sciezka_wideo: str):
     return cap
 
 
-# ============================================================
-# TODO 2: Wyznaczanie dobrych punktów do śledzenia
-# ============================================================
 
 def wykryj_punkty(obraz_szary: np.ndarray):
     """
     Wykrywa punkty charakterystyczne do śledzenia.
 
-    TODO:
     - Użyj cv2.goodFeaturesToTrack(...)
     - Dobierz parametry, np.:
         * maxCorners
@@ -64,16 +56,10 @@ def wykryj_punkty(obraz_szary: np.ndarray):
     punkty = cv2.goodFeaturesToTrack(obraz_szary, mask=None, **feature_params)
     return punkty
 
-
-# ============================================================
-# TODO 3: Śledzenie punktów metodą Lucas-Kanade
-# ============================================================
-
 def sledz_punkty(poprzedni_obraz, biezacy_obraz, poprzednie_punkty):
     """
     Śledzi punkty pomiędzy dwiema kolejnymi klatkami.
 
-    TODO:
     - Użyj cv2.calcOpticalFlowPyrLK(...)
     - Zwróć:
         * nowe_punkty
@@ -87,27 +73,18 @@ def sledz_punkty(poprzedni_obraz, biezacy_obraz, poprzednie_punkty):
     return nowe_punkty, status, blad
 
 
-# ============================================================
-# TODO 4: Rysowanie aktualnych punktów
-# ============================================================
-
 def rysuj_punkty(obraz, punkty):
     """
     Rysuje aktualne pozycje śledzonych punktów.
 
-    TODO:
     - Dla każdego punktu narysuj okrąg
     - Zwróć zmodyfikowany obraz
     """
     for p in punkty:
         x, y = p.ravel()
-        cv2.circle(obraz, (int(x), int(y)), 5, (0, 255, 0), -1)
+        cv2.circle(obraz, (int(x), int(y)), 2, _RED, -1)
     return obraz
 
-
-# ============================================================
-# TODO 5: Rysowanie trajektorii
-# ============================================================
 
 def rysuj_trajektorie(ksztalt_obrazu, trajektorie):
     """
@@ -120,7 +97,7 @@ def rysuj_trajektorie(ksztalt_obrazu, trajektorie):
     maska = np.zeros(ksztalt_obrazu, dtype=np.uint8)
     for traj in trajektorie:
         for j in range(1, len(traj)):
-            cv2.line(maska, traj[j - 1], traj[j], (0, 0, 255), 2)
+            cv2.line(maska, traj[j - 1], traj[j], _RED, 2)
     return maska
 
 
@@ -146,7 +123,7 @@ def przetwarzaj_wideo(sciezka_wideo: str):
     # Historia trajektorii — lista list punktów (x, y), jedna na każdy śledzony punkt
     trajektorie = [[(int(p[0][0]), int(p[0][1]))] for p in poprzednie_punkty]
 
-    cv2.namedWindow("Optical Flow - śledzenie punktów")
+    cv2.namedWindow("Optical Flow - LAB04")
 
     while True:
         poprawnie, klatka = cap.read()
@@ -162,7 +139,6 @@ def przetwarzaj_wideo(sciezka_wideo: str):
             poprzednie_punkty
         )
 
-        # TODO 6: Odfiltruj poprawnie śledzone punkty i zaktualizuj historie
         aktywne_punkty = []
         nowe_trajektorie = []
         for i, (st, nowy) in enumerate(zip(status.ravel(), nowe_punkty.reshape(-1, 2))):
@@ -188,11 +164,10 @@ def przetwarzaj_wideo(sciezka_wideo: str):
         # Połączenie obrazu z maską trajektorii
         wynik = cv2.add(wynik, maska_trajektorii)
 
-        # TODO 7: Napis z liczbą śledzonych punktów
         tekst = f"Sledzone punkty: {len(aktywne_punkty)}"
         cv2.putText(wynik, tekst, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 0), 2)
 
-        cv2.imshow("Optical Flow - śledzenie punktów", wynik)
+        cv2.imshow("Optical Flow - LAB04", wynik)
 
         klawisz = cv2.waitKey(30) & 0xFF
         if klawisz in (ord("q"), 27):
@@ -204,12 +179,8 @@ def przetwarzaj_wideo(sciezka_wideo: str):
     cv2.destroyAllWindows()
 
 
-# ============================================================
-# Funkcja główna
-# ============================================================
-
 def main():
-    parser = argparse.ArgumentParser(description="LAB4 - Optical Flow, szablon startowy")
+    parser = argparse.ArgumentParser(description="Optical Flow - LAB04, szablon startowy")
     parser.add_argument("--video", required=True, help="Ścieżka do pliku wideo")
 
     args = parser.parse_args()
